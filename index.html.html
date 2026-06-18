@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Portfolio | Communicative English CA1</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0f0f;
+    --paper: #fafaf8;
+    --accent: #1a472a;
+    --accent-light: #2d6a4f;
+    --gold: #c8973a;
+    --muted: #6b6b6b;
+    --rule: #e0ddd6;
+    --card-bg: #ffffff;
+    --tag-bg: #eef4f1;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(-45deg, #0f0f0f, #1a1a1a, #0a1f13, #151515);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    color: #fff;
+    padding: 100px 40px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(255,255,255,0.04) 39px,
+      rgba(255,255,255,0.04) 40px
+    );
+  }
+  .hero-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.6);
+    font-size: 15px;
+    max-width: 520px;
+    margin: 0 auto 32px;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-meta span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.05em;
+  }
+  .hero-meta strong { color: rgba(255,255,255,0.85); }
+
+  /* ── RUBRIC BAR ── */
+  .rubric-bar {
+    background: var(--accent);
+    padding: 16px 40px;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .rubric-item { text-align: center; color: #fff; }
+  .rubric-item .score { font-size: 22px; font-weight: 700; font-family: 'Playfair Display', serif; color: var(--gold); }
+  .rubric-item .label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; margin-top: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(250, 250, 248, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    z-index: 100;
+    padding: 0 40px;
+  }
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 10px 0;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(26, 71, 42, 0.2);
+    transform: translateY(-1px);
+  }
+
+  /* ── MAIN ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 60px 40px; }
+
+  /* ── ENTRY CARD ── */
+  .entry {
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 80px;
+    scroll-margin-top: 90px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  }
+  .entry:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .entry-header {
+    padding: 28px 36px 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .entry-number {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .entry-heading { flex: 1; }
+  .source-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--tag-bg);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    transition: background 0.3s ease;
+  }
+  .source-badge:hover {
+    background: #dbeae2;
+  }
+  .entry-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .entry-date {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .entry-date span { color: var(--gold); font-weight: 600; }
+
+  /* ── VIDEO ── */
+  .video-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    background: #000;
+  }
+  .video-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* ── CONTENT SECTIONS ── */
+  .entry-body { padding: 32px 36px; }
+
+  .ref-block {
+    background: linear-gradient(90deg, var(--tag-bg) 0%, transparent 100%);
+    border-left: 3px solid var(--accent);
+    padding: 14px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ref-block a { color: var(--accent-light); text-decoration: none; font-weight: 500; word-break: break-all; }
+  .ref-block a:hover { text-decoration: underline; }
+
+  .sections-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 680px) { .sections-grid { grid-template-columns: 1fr; } }
+
+  .section-block {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+  .section-block:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+  .section-block.full { grid-column: 1 / -1; }
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .section-block p { font-size: 14px; color: #333; line-height: 1.75; }
+
+  .vocab-list { list-style: none; }
+  .vocab-list li {
+    font-size: 13.5px;
+    color: #333;
+    padding: 8px 0 8px 18px;
+    border-bottom: 1px solid var(--rule);
+    line-height: 1.6;
+    position: relative;
+  }
+  .vocab-list li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: bold;
+    top: 7px;
+  }
+  .vocab-list li:last-child { border-bottom: none; }
+  .vocab-list strong { color: var(--accent); font-weight: 600; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    margin: 8px 0 60px;
+    opacity: 0.5;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 40px;
+    font-size: 13px;
+  }
+  footer strong { color: var(--gold); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-container {
+    width: 100%;
+    height: 3px;
+    background: transparent;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+  .progress-bar {
+    height: 3px;
+    background: var(--accent);
+    width: 0%;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* ── BACK TO TOP ── */
+  .back-to-top {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    background: var(--ink);
+    color: #fff;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  .back-to-top.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .back-to-top:hover {
+    background: var(--accent);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(26, 71, 42, 0.3);
+  }
+  .back-to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 60px 20px 40px; }
+    main { padding: 40px 16px; }
+    .entry-header { flex-direction: column; gap: 12px; padding: 20px; }
+    .entry-body { padding: 20px; }
+    .rubric-bar { gap: 20px; padding: 16px 20px; }
+    nav { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Communicative English · CA1</div>
+    <h1>Media Interview<br>E-Portfolio</h1>
+    <p>A curated collection of 10 interview reflections from leading global media channels — exploring language, ideas, and communication.</p>
+    <div style="margin-bottom:28px;">
+      <div style="font-family:'Playfair Display',serif; font-size:1.2rem; color:#fff; font-weight:400; letter-spacing:0.03em;">Shesni Hilmy</div>
+      <div style="font-size:12px; color:var(--gold); letter-spacing:0.15em; margin-top:6px; text-transform:uppercase;">UWU/24/HRD/059</div>
+    </div>
+    <div class="hero-meta">
+      <span><strong>Assignment Type:</strong> E-Portfolio</span>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-pill" href="#e1">1. Sam Altman</a>
+    <a class="nav-pill" href="#e2">2. Julian Treasure</a>
+    <a class="nav-pill" href="#e3">3. Billionaires</a>
+    <a class="nav-pill" href="#e4">4. Tali Sharot</a>
+    <a class="nav-pill" href="#e5">5. Mel Robbins</a>
+    <a class="nav-pill" href="#e6">6. McConaughey</a>
+    <a class="nav-pill" href="#e7">7. David Hockney</a>
+    <a class="nav-pill" href="#e8">8. Ezra Klein</a>
+    <a class="nav-pill" href="#e9">9. Brené Brown</a>
+    <a class="nav-pill" href="#e10">10. Great Pyramid</a>
+  </div>
+  <div class="progress-container"><div class="progress-bar" id="readingProgress"></div></div>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════ ENTRY 1 ══════════════════════════════ -->
+  <article class="entry" id="e1">
+    <div class="entry-header">
+      <div class="entry-number">1</div>
+      <div class="entry-heading">
+        <div class="source-badge">TED</div>
+        <div class="entry-title">The Inside Story of ChatGPT's Astonishing Potential — Sam Altman & Chris Anderson</div>
+        <div class="entry-date">Date Accessed: <span>June 12, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/C_78DM8fG6E" allowfullscreen loading="lazy" title="Sam Altman TED Talk"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> TED — YouTube Channel &nbsp;|&nbsp; Published: February 2023 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=C_78DM8fG6E" target="_blank">youtube.com/watch?v=C_78DM8fG6E</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>Host Chris Anderson, Head of TED, interviews Sam Altman, CEO of OpenAI. The conversation explores how large language models like ChatGPT work, their potential to transform industries, and the risks of deploying powerful AI. Altman discusses how AI could eventually act as a personal assistant embedded in daily life, and reflects on OpenAI's sense of responsibility as the technology rapidly advances.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>This interview is eye-opening because it shows how quickly AI technology is advancing. Altman speaks honestly about both the promise and the dangers, making the conversation feel balanced rather than promotional. It made me think seriously about how AI will change careers and education in the coming years.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Astonishing"</strong> — extremely surprising or impressive. e.g. "The astonishing growth of AI has changed everything."</li>
+            <li><strong>"By and large"</strong> — mostly or generally. Altman uses this to qualify broad statements without overstating certainty.</li>
+            <li>I noticed how formal interview language uses hedging: <em>"I think," "arguably," "to some extent"</em> — phrases that avoid sounding overconfident.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 2 ══════════════════════════════ -->
+  <article class="entry" id="e2">
+    <div class="entry-header">
+      <div class="entry-number">2</div>
+      <div class="entry-heading">
+        <div class="source-badge">TED</div>
+        <div class="entry-title">How to Speak So That People Want to Listen — Julian Treasure</div>
+        <div class="entry-date">Date Accessed: <span>June 13, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/eIho2S0ZahI" allowfullscreen loading="lazy" title="Julian Treasure TED Talk"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> TED — YouTube Channel &nbsp;|&nbsp; Published: June 2014 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=eIho2S0ZahI" target="_blank">youtube.com/watch?v=eIho2S0ZahI</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>Sound expert Julian Treasure presents the seven habits that make people stop listening — including gossip, negativity, and lying — and introduces the HAIL framework: Honesty, Authenticity, Integrity, and Love. He argues these four qualities make communication deeply effective. The talk ends with vocal warm-up exercises you can use before any speaking situation.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>This is one of the most practically useful talks I have watched. It applies directly to everyday life — in job interviews, presentations, and conversations with friends. The HAIL framework is both simple and profound, and Treasure's own voice is a masterclass in the techniques he describes.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Sibilance"</strong> — excessive use of the "s" sound in speech, which can sound harsh or aggressive.</li>
+            <li><strong>"Melodious"</strong> — having a pleasant, musical quality in tone or voice.</li>
+            <li><strong>"Cut to the chase"</strong> — an idiom meaning to get to the main point quickly without wasting time.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 3 ══════════════════════════════ -->
+  <article class="entry" id="e3">
+    <div class="entry-header">
+      <div class="entry-number">3</div>
+      <div class="entry-heading">
+        <div class="source-badge">The Diary of a CEO</div>
+        <div class="entry-title">The Man Who Studied 200 Billionaires: 7 Habits That Made Them Rich — Rafael Badziag</div>
+        <div class="entry-date">Date Accessed: <span>June 14, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/EMPO6Nm4ZdY" allowfullscreen loading="lazy" title="Diary of a CEO Billionaires"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> The Diary of a CEO — YouTube Channel &nbsp;|&nbsp; Published: 2024 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=EMPO6Nm4ZdY" target="_blank">youtube.com/watch?v=EMPO6Nm4ZdY</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>Steven Bartlett (host) interviews Rafael Badziag, who spent years researching and interviewing over 200 self-made billionaires worldwide. Badziag shares patterns he found in their mindsets, daily habits, and approaches to failure. Key themes include obsession, resilience, and the willingness to take calculated risks — challenging the idea that wealth is simply the result of luck or circumstance.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>This interview moves beyond motivational clichés and presents actual research-based findings. The idea that billionaires treat failure as data rather than defeat is a mindset shift worth adopting at any level. I found myself wanting to re-examine my own relationship with setbacks after watching this.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Resilience"</strong> — the ability to recover quickly from difficulties or setbacks.</li>
+            <li><strong>"Calculated risk"</strong> — a risk taken only after carefully considering possible outcomes and weighing them against likely benefits.</li>
+            <li>Bartlett's interviewing technique: he paraphrases the guest and asks "Is that right?" — an excellent active listening strategy I want to practise.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 4 ══════════════════════════════ -->
+  <article class="entry" id="e4">
+    <div class="entry-header">
+      <div class="entry-number">4</div>
+      <div class="entry-heading">
+        <div class="source-badge">The Diary of a CEO</div>
+        <div class="entry-title">The No.1 Neuroscientist: Anxiety Is Trying to Tell You Something Important — Dr. Tali Sharot</div>
+        <div class="entry-date">Date Accessed: <span>June 14, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/4p2uslMkzgI" allowfullscreen loading="lazy" title="Tali Sharot Anxiety"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> The Diary of a CEO — YouTube Channel &nbsp;|&nbsp; Published: 2025 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=4p2uslMkzgI" target="_blank">youtube.com/watch?v=4p2uslMkzgI</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>Steven Bartlett interviews Dr. Tali Sharot, a neuroscientist at University College London and MIT. She explains how the brain processes fear and anxiety, why our minds are wired for optimism bias, and how emotions like anxiety carry useful information rather than being purely negative. She also discusses the science of how to change other people's minds and the surprising ineffectiveness of fear-based persuasion.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>This is one of the most intellectually stimulating interviews on the channel. It fundamentally changes how you think about your own emotions — anxiety stops feeling like a flaw and starts feeling like a meaningful signal. Dr. Sharot's ability to explain complex neuroscience in everyday language is remarkable.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Optimism bias"</strong> — the tendency to overestimate positive outcomes and underestimate risks in our own lives.</li>
+            <li><strong>"Wired for"</strong> — naturally built or inclined toward something. e.g. "Humans are wired for social connection."</li>
+            <li>I noticed how scientists use qualifiers like "the evidence suggests" and "we found that" — language that shows intellectual honesty.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 5 ══════════════════════════════ -->
+  <article class="entry" id="e5">
+    <div class="entry-header">
+      <div class="entry-number">5</div>
+      <div class="entry-heading">
+        <div class="source-badge">Jay Shetty</div>
+        <div class="entry-title">Mel Robbins Opens Up About Anxiety, Loneliness & The 5 Second Rule</div>
+        <div class="entry-date">Date Accessed: <span>June 15, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/i6b4PtJQQFw" allowfullscreen loading="lazy" title="Mel Robbins Jay Shetty"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> Jay Shetty Podcast — YouTube Channel &nbsp;|&nbsp; Published: 2023 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=i6b4PtJQQFw" target="_blank">youtube.com/watch?v=i6b4PtJQQFw</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>Jay Shetty (former monk, now motivational speaker) interviews bestselling author Mel Robbins, creator of the "5 Second Rule" — a technique for overcoming hesitation by counting backward 5-4-3-2-1 and taking immediate action before the brain can talk you out of it. Robbins shares her deeply personal story of depression and financial crisis, and the unexpected moment she discovered the tool that transformed her life.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>Mel Robbins' honesty about her lowest moments makes this interview unforgettable. The simplicity of the 5 Second Rule makes it immediately usable. I also noticed how Jay Shetty's calm, unhurried style creates a safe space for guests to be vulnerable — that is a communication skill worth learning.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Leap of faith"</strong> — taking action without certainty of the outcome, trusting it will work out.</li>
+            <li><strong>"Procrastination"</strong> — the habit of delaying or postponing tasks even when they are important.</li>
+            <li>Both speakers use personal anecdotes to make abstract ideas concrete — a powerful storytelling technique in English communication.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 6 ══════════════════════════════ -->
+  <article class="entry" id="e6">
+    <div class="entry-header">
+      <div class="entry-number">6</div>
+      <div class="entry-heading">
+        <div class="source-badge">Jay Shetty</div>
+        <div class="entry-title">Matthew McConaughey: How to Find Your True Purpose in Life</div>
+        <div class="entry-date">Date Accessed: <span>June 15, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/j8LoN9j12mI" allowfullscreen loading="lazy" title="Matthew McConaughey Jay Shetty"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> Jay Shetty Podcast — YouTube Channel &nbsp;|&nbsp; Published: 2023 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=j8LoN9j12mI" target="_blank">youtube.com/watch?v=j8LoN9j12mI</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>Jay Shetty interviews Hollywood actor Matthew McConaughey about his memoir <em>Greenlights</em>. McConaughey discusses the philosophy of "greenlights" — life moments where everything aligns and moves you forward — and the importance of self-honesty. He talks about walking away from romantic comedies to pursue more meaningful work, and shares his personal process of keeping a journal since age 14.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>McConaughey is unexpectedly philosophical for a Hollywood actor. This felt like a conversation about life design rather than celebrity promotion. His concept of writing a personal "bumper sticker" — a single sentence that defines who you are — is something I want to try for myself.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Greenlight"</strong> used metaphorically — a signal to proceed; a moment in life where circumstances align perfectly.</li>
+            <li><strong>"Unscripted"</strong> — not planned or prepared in advance; something happening spontaneously and authentically.</li>
+            <li>McConaughey uses vivid metaphors throughout — a great example of how figurative language makes ideas more memorable in English.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 7 ══════════════════════════════ -->
+  <article class="entry" id="e7">
+    <div class="entry-header">
+      <div class="entry-number">7</div>
+      <div class="entry-heading">
+        <div class="source-badge">BBC</div>
+        <div class="entry-title">David Hockney: A Life in Art — BBC Interview</div>
+        <div class="entry-date">Date Accessed: <span>June 16, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/tOJkR7FhFD4" allowfullscreen loading="lazy" title="David Hockney BBC Interview"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> BBC News — YouTube Channel &nbsp;|&nbsp; Published: April 19, 2025 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=tOJkR7FhFD4" target="_blank">youtube.com/watch?v=tOJkR7FhFD4</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>BBC culture editor Katie Razzall sits down with David Hockney, Britain's most celebrated living artist, at age 87, ahead of his biggest-ever exhibition. Hockney talks about why painting still brings him deep joy, his decision to move to Normandy, and his witty, unbothered views on ageing, death, and creativity. He is characteristically sharp, funny, and unconventional.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>What struck me most was Hockney's complete refusal to be defined by convention or age. At 87, he still wakes up excited to create. This is inspiring not just artistically but as a life philosophy — finding something you love is the best defence against becoming old in spirit.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Vigorous"</strong> — strong, active, and full of energy. Used here to describe Hockney's artistic output despite his age.</li>
+            <li><strong>"Ahead of"</strong> — in preparation for something upcoming. e.g. "The interview was recorded ahead of his exhibition."</li>
+            <li>I learned that British interview English often includes understatement — saying something is "rather good" when it is extraordinary.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 8 ══════════════════════════════ -->
+  <article class="entry" id="e8">
+    <div class="entry-header">
+      <div class="entry-number">8</div>
+      <div class="entry-heading">
+        <div class="source-badge">The New York Times</div>
+        <div class="entry-title">Ezra Klein Interviews Sam Altman on AI, Power & the Future — NYT</div>
+        <div class="entry-date">Date Accessed: <span>June 17, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/jM-jMO8UxVk" allowfullscreen loading="lazy" title="Ezra Klein Sam Altman NYT"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> The New York Times — YouTube Channel &nbsp;|&nbsp; Published: 2024 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=jM-jMO8UxVk" target="_blank">youtube.com/watch?v=jM-jMO8UxVk</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>NYT opinion columnist Ezra Klein interviews OpenAI CEO Sam Altman in a frank, rigorous conversation about artificial general intelligence (AGI). Klein pushes back hard on Altman's optimism, raising concerns about AI-driven unemployment, concentration of power, and whether tech companies can be trusted to regulate themselves. It is a masterclass in journalistic accountability.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>This is a more challenging interview than most because Ezra Klein holds Altman accountable at every turn. I appreciated the journalistic rigor — it taught me that a great interview is not merely a friendly conversation but a form of public accountability. Watching two highly intelligent people disagree respectfully was itself a lesson in communication.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Rigor"</strong> — thoroughness, care, and precision. e.g. "journalistic rigor" means asking hard questions and demanding evidence.</li>
+            <li><strong>"Bear responsibility"</strong> — to carry or accept responsibility for something. Formal phrasing used in serious discussions.</li>
+            <li>I noticed Altman carefully uses modal verbs — "could," "might," "may" — to signal uncertainty about the future, a key grammar skill.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 9 ══════════════════════════════ -->
+  <article class="entry" id="e9">
+    <div class="entry-header">
+      <div class="entry-number">9</div>
+      <div class="entry-heading">
+        <div class="source-badge">TED</div>
+        <div class="entry-title">The Power of Vulnerability — Brené Brown</div>
+        <div class="entry-date">Date Accessed: <span>June 18, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/iCvmsMzlF7o" allowfullscreen loading="lazy" title="Brené Brown Vulnerability TED"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> TED — YouTube Channel &nbsp;|&nbsp; Published: January 2011 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=iCvmsMzlF7o" target="_blank">youtube.com/watch?v=iCvmsMzlF7o</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>Research professor Brené Brown presents findings from years of studying human connection, shame, and vulnerability. She argues that vulnerability — the willingness to be seen — is not weakness but the birthplace of creativity, love, and belonging. Brown describes her own personal breakdown and breakthrough, discovering that people who live "wholeheartedly" share a willingness to be imperfect.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>This talk is emotionally powerful and academically grounded at the same time. Brown's use of humour to approach a difficult topic is a technique I want to borrow. The core message — that we cannot selectively numb emotions — resonated deeply with me and is something I think about in my own relationships.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Vulnerability"</strong> — the quality of being open to emotional exposure or risk; being willing to be seen as you truly are.</li>
+            <li><strong>"Wholehearted living"</strong> — Brown's term for engaging in life with full courage and authenticity, without armour.</li>
+            <li>I learned how academic research can be presented as storytelling — using personal anecdotes to humanise data is a powerful English communication skill.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════ ENTRY 10 ══════════════════════════════ -->
+  <article class="entry" id="e10">
+    <div class="entry-header">
+      <div class="entry-number">10</div>
+      <div class="entry-heading">
+        <div class="source-badge">National Geographic</div>
+        <div class="entry-title">What's Really Inside the Great Pyramid? — National Geographic</div>
+        <div class="entry-date">Date Accessed: <span>June 19, 2026</span></div>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/U68_gAFXKI4" allowfullscreen loading="lazy" title="National Geographic Great Pyramid"></iframe>
+    </div>
+    <div class="entry-body">
+      <div class="ref-block">
+        📌 <strong>Reference:</strong> National Geographic — YouTube Channel &nbsp;|&nbsp; Published: 2024 &nbsp;|&nbsp;
+        <a href="https://www.youtube.com/watch?v=U68_gAFXKI4" target="_blank">youtube.com/watch?v=U68_gAFXKI4</a>
+      </div>
+      <div class="sections-grid">
+        <div class="section-block full">
+          <div class="section-label">Summary</div>
+          <p>National Geographic interviews archaeologists and historians about new discoveries inside the Great Pyramid of Giza, made possible by non-invasive scanning technology. Experts discuss what hidden chambers might reveal about ancient Egyptian civilisation, the astonishing precision of the construction methods, and the religious beliefs of the pharaohs that drove such monumental building projects.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">My Opinion</div>
+          <p>This content bridges science and history in a genuinely exciting way. Hearing experts discuss discoveries that potentially rewrite what we thought we knew about ancient Egypt reminded me that history is never fully settled — it keeps evolving. The calm, precise language of the scientists contrasts beautifully with the enormity of what they are discovering.</p>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Reflective Growth — Language & English</div>
+          <ul class="vocab-list">
+            <li><strong>"Non-invasive"</strong> — a method that explores or examines without cutting into or physically disturbing the subject.</li>
+            <li><strong>"Archaeologist"</strong> — a scientist who studies human history through physical remains, artifacts, and structures.</li>
+            <li><strong>"Sheds light on"</strong> — an idiom meaning to reveal or clarify something previously unclear. e.g. "This discovery sheds light on ancient construction methods."</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<a href="#" class="back-to-top" id="backToTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+</a>
+
+<footer>
+  <p>E-Portfolio · Communicative English CA1 · <strong>Submitted June 2026</strong></p>
+  <p style="margin-top:8px;font-size:11px;">Sources: TED · The Diary of a CEO · Jay Shetty · BBC News · The New York Times · National Geographic</p>
+</footer>
+
+<script>
+  // Highlight active nav pill on scroll
+  const pills = document.querySelectorAll('.nav-pill');
+  const entries = document.querySelectorAll('.entry');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        pills.forEach(p => p.classList.remove('active'));
+        const id = entry.target.id;
+        const active = document.querySelector(`.nav-pill[href="#${id}"]`);
+        if (active) {
+          active.classList.add('active');
+          active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      }
+    });
+  }, { rootMargin: '-20% 0px -60% 0px' });
+  entries.forEach(e => observer.observe(e));
+
+  // --- Reveal Animations ---
+  // Animate hero content on load
+  const heroChildren = document.querySelectorAll('.hero-inner > *');
+  heroChildren.forEach((child, index) => {
+    child.style.opacity = '0';
+    child.style.transform = 'translateY(20px)';
+    child.style.animation = `fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards ${index * 0.15}s`;
+  });
+
+  // Reveal entries on scroll
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  entries.forEach(el => {
+    el.classList.add('reveal');
+    revealObserver.observe(el);
+  });
+
+  // --- Reading Progress & Back to Top ---
+  const progressBar = document.getElementById('readingProgress');
+  const backToTopBtn = document.getElementById('backToTop');
+
+  window.addEventListener('scroll', () => {
+    // Progress Bar
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    if (progressBar) progressBar.style.width = scrolled + '%';
+
+    // Back to Top Button
+    if (winScroll > 600) {
+      backToTopBtn.classList.add('visible');
+    } else {
+      backToTopBtn.classList.remove('visible');
+    }
+  });
+
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    });
+  }
+</script>
+</body>
+</html>
